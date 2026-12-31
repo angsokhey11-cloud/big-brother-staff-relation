@@ -100,6 +100,12 @@
       });
       html+='</section>';
     });
+    var shortages=Array.isArray(payment.shortageSettlements)?payment.shortageSettlements:[];
+    if(shortages.length){
+      html+='<section class="bb-sr-history-category"><div class="bb-sr-history-category-total"><strong>Cash Shortage Settlement</strong><b>−'+esc(money(payment.shortageSettlementUSD,'USD'))+'</b></div>';
+      shortages.forEach(function(r){var label=[sourceDate({sourceDate:r.saleFrom})+(r.saleTo&&r.saleTo!==r.saleFrom?' – '+sourceDate({sourceDate:r.saleTo}):''),str(r.location)].filter(Boolean).join(' · ');html+='<div class="bb-sr-history-source"><span class="bb-sr-history-source-copy">'+esc(label)+'</span><span class="bb-sr-history-source-money" style="color:#a4262c">−'+esc(money(r.amount,'USD'))+'</span></div>';});
+      html+='<div class="bb-sr-history-category-total"><strong>Net paid</strong><b>'+esc(money(payment.amount,'USD'))+'</b></div></section>';
+    }
     var refs=[str(payment.referenceNo),str(payment.expenseId)].filter(Boolean);
     if(refs.length)html+='<div class="bb-sr-history-references">'+
       esc(refs.join(' · '))+'</div>';
@@ -112,7 +118,7 @@
     var fullDate=dateText(payment.paidAt,true);
     var method=str(payment.paymentMethod)||'—';
     var items=Array.isArray(payment?.detail?.items)?payment.detail.items:[];
-    var multi=items.length>1;
+    var multi=items.length>1||(payment.shortageSettlements||[]).length>0;
     var id='bbSrHistV4Details'+index;
     var line='<span class="bb-sr-history-date" title="'+esc(fullDate)+'">'+esc(date)+'</span>'+
       '<span class="bb-sr-history-method" title="'+esc(method)+'">'+esc(method)+'</span>'+
